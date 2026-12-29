@@ -439,13 +439,14 @@ button{font-family:inherit}
         <div class="q-tools-bar">
           <span class="q-badge" id="qIndexBadge">Question</span>
           <div class="q-actions">
+            <button id="infoBtn" onclick="toggleTopic()" title="عنوان السؤال" aria-label="عنوان السؤال" aria-expanded="false">❕</button>
             <button id="translateBtn" onclick="toggleTranslation()" title="ترجمة السؤال للعربية">🌍</button>
             <button id="speakBtn" onclick="speakQuestion()" title="نطق السؤال">🔊</button>
             <button id="stopSpeakBtn" onclick="toggleSpeechPause()" title="إيقاف مؤقت" style="display:none;">⏸️</button>
             <button id="flagBtn" onclick="toggleFlag()" title="Bookmark Question">🔖</button>
           </div>
         </div>
-        <div class="topic-tag" id="topicTag"></div>
+        <div class="topic-tag" id="topicTag" style="display:none"></div>
         <div class="question" id="question"></div>
         <div class="translation-box" id="translationBox"><div class="trans-title">🎯 الترجمة العربية:</div><div class="trans-q" id="transQText"></div><ul class="trans-o-list" id="transOList"></ul></div>
         <div class="options" id="options" style="margin-top:20px;"></div>
@@ -538,11 +539,15 @@ function hsKey(){return 'hs4_'+currentMode+'_'+CATS.filter(function(c){return ca
 /* ---- home ---- */
 function rk(id){return id}
 function setAll(v){vis().forEach(function(l){SORD.forEach(function(k){sel[l.id][k]=v})});saveSel();buildHome()}
+function toggleTopic(){var t=$('topicTag'),o=t.style.display==='none';t.style.display=o?'inline-block':'none';$('infoBtn').setAttribute('aria-expanded',String(o))}
+/* امتحان: السلايدز + البنك + المهم من المحاضرات اللي ملهاش أسئلة بنك */
+function setExam(){vis().forEach(function(l){SORD.forEach(function(k){sel[l.id][k]=k==='S'||k==='B'||(k==='I'&&!CNT[l.id].B)})});selTypes.M=true;selTypes.TF=true;saveSel();buildHome()}
 function buildHome(){
   var tools=$('selTools');tools.innerHTML='';
   var b1=el('button','tool-btn','✅ تحديد الكل');b1.onclick=function(){setAll(true)};
   var b2=el('button','tool-btn','🧹 إلغاء الكل');b2.onclick=function(){setAll(false)};
-  tools.appendChild(b1);tools.appendChild(b2);
+  var b3=el('button','tool-btn','📝 امتحان');b3.onclick=setExam;
+  tools.appendChild(b1);tools.appendChild(b2);tools.appendChild(b3);
   var sr=$('srcRow');sr.innerHTML='';
   SORD.forEach(function(k){var tot=0,allOn=true;vis().forEach(function(l){if(CNT[l.id][k]){tot+=CNT[l.id][k];if(!sel[l.id][k])allOn=false}});
     var b=el('button','type-tg'+(allOn?' on':' off'),SRC[k].ic+' '+SRC[k].ar+' ('+tot+')');
@@ -625,6 +630,7 @@ function load(){
   var card=$('quizCard');card.style.animation='none';card.offsetHeight;card.style.animation='popIn .4s cubic-bezier(.34,1.56,.64,1)';
   qDiv.textContent=d.t==='MT'?d.q[0]:d.q[0];qDiv.style.fontSize=d.q[0].length>130?'16px':'19px';
   $('topicTag').textContent='📌 '+lec.en+' · '+TY[d.t].ar+(d.d?' · '+DF[d.d].ic+' '+DF[d.d].ar:'');
+  $('topicTag').style.display='none';$('infoBtn').setAttribute('aria-expanded','false');
   $('qIndexBadge').textContent='Q: '+(i+1)+' / '+quiz.length;
   $('flagBtn').classList.toggle('active',flagged().indexOf(it.id)>=0);
   $('transQText').textContent=d.q[1];var tl=$('transOList');tl.innerHTML='';
